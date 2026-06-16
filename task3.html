@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cats vs Dogs Image Classifier</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+background:#f2f2f2;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.container{
+
+width:600px;
+background:white;
+padding:25px;
+border-radius:10px;
+box-shadow:0 0 15px rgba(0,0,0,0.3);
+text-align:center;
+
+}
+
+h1{
+margin-bottom:15px;
+color:#333;
+}
+
+p{
+margin-bottom:20px;
+color:#666;
+}
+
+input{
+
+margin:20px;
+
+}
+
+img{
+
+width:300px;
+height:300px;
+object-fit:cover;
+border-radius:10px;
+display:none;
+margin:auto;
+border:2px solid #555;
+
+}
+
+button{
+
+margin-top:20px;
+padding:12px 25px;
+font-size:16px;
+background:#007bff;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+
+}
+
+button:hover{
+
+background:#0056b3;
+
+}
+
+#result{
+
+margin-top:20px;
+font-size:20px;
+font-weight:bold;
+color:green;
+
+}
+
+.loader{
+
+margin-top:15px;
+color:red;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Cats vs Dogs Classifier</h1>
+
+<p>Upload an image and click Predict.</p>
+
+<input type="file" id="upload" accept="image/*">
+
+<br>
+
+<img id="image">
+
+<br>
+
+<button onclick="predict()">Predict Image</button>
+
+<div class="loader" id="loading"></div>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+let model;
+
+async function loadModel(){
+
+document.getElementById("loading").innerHTML="Loading AI Model...";
+
+model=await mobilenet.load();
+
+document.getElementById("loading").innerHTML="Model Loaded Successfully";
+
+}
+
+loadModel();
+
+const upload=document.getElementById("upload");
+const image=document.getElementById("image");
+
+upload.addEventListener("change",function(){
+
+const file=this.files[0];
+
+if(file){
+
+image.src=URL.createObjectURL(file);
+
+image.style.display="block";
+
+document.getElementById("result").innerHTML="";
+
+}
+
+});
+
+async function predict(){
+
+if(image.style.display=="none"){
+
+alert("Please upload an image first.");
+
+return;
+
+}
+
+document.getElementById("loading").innerHTML="Predicting...";
+
+const predictions=await model.classify(image);
+
+document.getElementById("loading").innerHTML="";
+
+let best=predictions[0];
+
+document.getElementById("result").innerHTML=
+
+"Prediction : <br><br>"+
+
+best.className+
+
+"<br><br>Confidence : "+
+
+(best.probability*100).toFixed(2)+"%";
+
+}
+
+</script>
+
+</body>
+</html>
